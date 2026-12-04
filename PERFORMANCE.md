@@ -73,7 +73,7 @@ interpolation. Measurement said otherwise.
 
 ## How it was measured
 
-- **Offline bench:** `~/Research/models/sandbox/exort-bench` (not in this repo).
+- **Offline bench:** exocam-operations `dev/exort-bench` (not in this repo).
   - Its `README.md` has every table.
   - `make_columns.py` builds the 3312-column input from a pt04 `cam.h0`.
   - `patch_fused.py`, `patch_cldbounds.py` are the mechanical patch

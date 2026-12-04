@@ -4,6 +4,8 @@ Forward-looking only. What has already landed is summarised in `CHANGES.md`;
 the detail is in `git log`. Rewritten 2026-09-23; stages A–E, the Stage C
 physics, the 3-D port code and the HITRAN-2024 switch are all done.
 
+**Run records** (exocam-operations `dev/`): v2 inside ExoCAM `dev/exort-v2`; the offline speed-up bench `dev/exort-bench`.
+
 ## Ground rules (apply to every item)
 
 - **Branches.** `main` is the v1 maintenance line (`v1.0.0`, `v1.1.0` = H₂O
