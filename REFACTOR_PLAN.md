@@ -186,6 +186,25 @@ Not blocking the release: §2–§4, and `PERFORMANCE.md` "Left open".
    `heliosk2netcdf` converter write the wavenumber edges (e.g. `BandEdges`,
    N+1 values); then `check_kfile_grid` can compare them against
    `wavenum_edge`.
+5. **CO₂-ice cloud table, extreme-UV bands 71–83 (λ < 0.143 µm).**
+   `cloudoptics_co2_ice_mie_n84.nc` carries unphysical values there:
+   ω < 0 (down to −4.0) and g > 1 (up to 2.4). The n84 H₂O tables have the
+   same origin but stay (almost) in range: ice bands 70–83 (λ < 0.167 µm;
+   Mie cut at ~0.157 µm, Warren data from 0.044 µm) and liquid bands 78–83
+   (λ < 0.05 µm; cut at ~0.052 µm, Segelstein from 0.01 µm) are linear
+   extrapolations, not Mie (ice ω drifts 0.55 → 0.72, g 0.94 → 0.68), and
+   liquid band 83 has g = 1.004 at every radius. The n68 tables stop short
+   of these wavelengths and are in range. Cause: `tools/makeCloudOptics.pro` drops
+   the Hansen points with 2π·300/λ ≥ 12000 (λ < ~0.157 µm) before the Mie
+   loop, so those bands are filled by IDL `interpol`, which extrapolates ω
+   and g linearly past their limits. `calc_opd_cld_co2` caps ω only above
+   (`ssamax_co2cld = 1`), so the values reach the solver. No effect with
+   `G2V_SUN_n84.nc` (zero flux below 0.167 µm) or the M-dwarf spectra
+   (≤ 5e-7 of the flux), but a hot-star or UV-active spectrum would see
+   them. Fix: regenerate those bands (a Mie code that takes the large size
+   parameters, or the last valid band's values carried through, as the
+   fractal haze table does), and clamp ω to [0, 1] and g to [−1, 1] when
+   the table is read (`calc_opd_cld_h2o` applies no cap at all). Found 2026-12-12 (ExoCAM `dev/co2-condense`).
 
 ## 3. Code
 

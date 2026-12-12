@@ -355,6 +355,12 @@ most likely to hit are listed here.
   by −1.1 W/m² in total.
 - **The fractal haze table** (`haze_n84_b40_fractal_interp.nc`) is
   provisional above band 68. The default Mie table covers all 84 bands.
+- **The n84 cloud tables are extrapolated in the far UV**
+  (`makeCloudOptics.pro`): CO₂ ice is unphysical below 0.143 µm (bands
+  71–83: ω < 0, g > 1); H₂O ice below 0.167 µm and liquid below 0.05 µm are
+  linear extrapolations, not Mie (liquid band 83 g = 1.004). The Sun
+  file and the M-dwarf spectra put no flux there; a hot-star or UV-active
+  spectrum would. `REFACTOR_PLAN.md` §2 item 5.
 - **No clear-sky / cloud-forcing `_CLD` double run in 1-D.** A cloudy run
   gives full-sky fluxes only.
 - **Batch columns share one stellar spectrum shape.** Gravity and insolation
