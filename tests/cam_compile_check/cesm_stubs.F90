@@ -31,6 +31,12 @@ contains
     real(r8), intent(out) :: frac_day, day_in_year
     frac_day = 0.0_r8; day_in_year = 1.0_r8
   end subroutine get_curr_calday_rotation
+  ! ExoCAM (co2-condense) time_manager: the orbit day for shr_orb_decl,
+  ! running on across calendar years (shr_orb_exo_day).
+  real(r8) function get_curr_orbit_day(offset)
+    integer, intent(in), optional :: offset
+    get_curr_orbit_day = 1.0_r8
+  end function get_curr_orbit_day
 end module time_manager
 
 module pio

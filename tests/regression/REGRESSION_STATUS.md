@@ -1,8 +1,7 @@
-# Regression status — current record
+# Regression status — current green record
 
-**Gates 1-5 and 8 pass; 6 and 7 fail on a pre-existing drift (below), not on
-the last physics change.** This is the live record of the test suite: what was
-run, on what, and what came out. Regenerate it whenever the
+**All gates pass.** This is the live record of the test suite in its passing
+state: what was run, on what, and what came out. Regenerate it whenever the
 baselines are regenerated, so it never disagrees with `baselines/`.
 
 | | |
@@ -20,16 +19,6 @@ baselines are regenerated, so it never disagrees with `baselines/`.
 How the baselines got here (n68equiv → exort, HITRAN-2016 → 2024, the H₂O
 temperature-index fix, the MT_CKD continuum density fix) is summarised in
 `CHANGES.md`.
-
-**Known red: gates 6 and 7.** `94b5628` (orbit day from ExoCAM
-`get_curr_orbit_day`) edited `3dmodels/src.cam.exort/exo_radiation_cam_intr.F90`
-only, not `source/src.main/`. So `check --exort` reports that one file drifted,
-and `regenerate --exort` would silently revert `94b5628`: do not run it until
-the change is ported to `source/`. The CAM compile gate then fails on the
-bundle as committed, because its stub `time_manager` has no
-`get_curr_orbit_day`. Every other shared file, `calc_opd_mod.F90` included,
-is byte-identical to `source/`, and the bundle compiled in all five macro
-combinations with the pre-`94b5628` `exo_radiation_cam_intr.F90`.
 
 ---
 
@@ -186,16 +175,11 @@ python tools/populate3Dmodels.py check --exort
 ```
 
 ```
-<<< exort  (3dmodels/src.cam.exort) >>>
-  DRIFT           exo_radiation_cam_intr.F90
-============================================================
-FAIL: 1 file(s) drifted or missing. Run 'regenerate' to resync (after confirming the source side is the intended truth).
+PASS: all selected bundles match source.
 ```
 
-**FAIL, pre-existing** (see "Known red" above): the bundle copy carries
-`94b5628`, `source/` does not. Do not `regenerate` until it is ported. Every
-other shared file is byte-identical to `source/`. The pre-v2 bundles
-intentionally diverge and are not checked.
+`3dmodels/src.cam.exort` is byte-identical to `source/` for all shared files.
+The pre-v2 bundles intentionally diverge and are not checked.
 
 ## 7. CAM compile gate
 
@@ -204,17 +188,17 @@ bash tests/cam_compile_check/run_all.sh
 ```
 
 ```
-Error: Symbol 'get_curr_orbit_day' referenced at (1) not found in module 'time_manager'
-Error: Function 'get_curr_orbit_day' at (1) has no IMPLICIT type
+OK: src.cam.exort compiled with flags: 
+OK: src.cam.exort compiled with flags: -DEXORT_CO2CLD
+OK: src.cam.exort compiled with flags: -DEXORT_CARMA
+OK: src.cam.exort compiled with flags: -DEXORT_SRF_EMISS
+OK: src.cam.exort compiled with flags: -DEXORT_CO2CLD -DEXORT_CARMA -DEXORT_SRF_EMISS
+ALL OK
 ```
 
-**FAIL, pre-existing**: the stub `time_manager` has no `get_curr_orbit_day`
-(`94b5628`, which needs ExoCAM co2-condense). With the pre-`94b5628`
-`exo_radiation_cam_intr.F90` the bundle, including the MT_CKD continuum fix,
-compiles in all five combinations (no flags; `-DEXORT_CO2CLD`;
-`-DEXORT_CARMA`; `-DEXORT_SRF_EMISS`; all three): ALL OK, 2026-12-18.
-
 Compiles the bundle against stubbed CESM modules in all macro combinations.
+The stub `time_manager` carries ExoCAM's `get_curr_orbit_day`, so the bundle
+needs an ExoCAM with it (co2-condense or later).
 **This is a compile gate only** — `src.cam.exort` has never had a real ExoCAM
 build or run.
 

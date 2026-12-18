@@ -335,7 +335,7 @@ contains
     use physics_buffer,    only: physics_buffer_desc, pbuf_get_field, pbuf_old_tim_idx
     use phys_grid,         only: get_rlat_all_p, get_rlon_all_p
     use physics_types,     only: physics_state, physics_ptend
-    use time_manager,      only: get_curr_calday, get_nstep, get_curr_calday_rotation
+    use time_manager,      only: get_nstep, get_curr_calday_rotation, get_curr_orbit_day
     use camsrfexch,        only: cam_out_t, cam_in_t
     use cam_history,       only: outfld
     use radheat,           only: radheat_tend
@@ -404,7 +404,8 @@ contains
 #endif
 
     integer lchnk, ncol
-    real(r8) :: calday                        ! current calendar day
+    real(r8) :: calday                        ! current orbit day (ExoCAM get_curr_orbit_day),
+                                              ! for shr_orb_decl; not the calendar day
     real(r8), dimension(pcols) :: clat        ! current latitudes(radians)
     real(r8), dimension(pcols) :: clon        ! current longitudes(radians)
     real(r8), dimension(pcols) ::  coszrs     ! Cosine solar zenith angle
@@ -523,7 +524,9 @@ contains
     lchnk = state%lchnk
     ncol = state%ncol
 
-    calday = get_curr_calday()
+    ! The orbit runs on across calendar years when exo_porb /= 365
+    ! (ExoCAM shr_orb_exo_day); equal to get_curr_calday() when exo_porb = 365.
+    calday = get_curr_orbit_day()
 
     itim = pbuf_old_tim_idx()
     call pbuf_get_field(pbuf, cld_idx,    cfrc,    start=(/1,1,itim/), kount=(/pcols,pver,1/) )
