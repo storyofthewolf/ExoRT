@@ -1,23 +1,35 @@
-# Regression status — current green record
+# Regression status — current record
 
-**All gates pass.** This is the live record of the test suite in its passing
-state: what was run, on what, and what came out. Regenerate it whenever the
+**Gates 1-5 and 8 pass; 6 and 7 fail on a pre-existing drift (below), not on
+the last physics change.** This is the live record of the test suite: what was
+run, on what, and what came out. Regenerate it whenever the
 baselines are regenerated, so it never disagrees with `baselines/`.
 
 | | |
 |---|---|
 | **Commit** | parent of the commit that last touched this file (`git log -- tests/regression/REGRESSION_STATUS.md`) |
 | **Branch** | `refactor` |
-| **Captured** | 2026-11-16 (after PR #6 and #7; transcripts unchanged from the 2026-09-23 record) |
+| **Captured** | 2026-12-18 (baselines regenerated for the MT_CKD H₂O continuum density fix; see `CHANGES.md` §3) |
 | **Compiler** | GNU Fortran (Homebrew GCC 16.2.0) 16.2.0 |
 | **NetCDF Fortran** | 4.6.4 |
 | **Platform** | macOS 27.2.1, arm64 |
-| **Python** | 3.14 venv with `numpy`, `netCDF4`, `cffi` |
+| **Python** | 3.14.10 venv with `numpy`, `netCDF4`, `cffi` |
 | **Line list** | HITRAN-2024 for H₂O/CO₂/CH₄/C₂H₆/NH₃/CO; O₂/O₃ HITRAN-2020. HITRAN-2016 via `--exort h16` |
 | **Haze optics** | `data/aerosol/haze_n84_b40_mie.nc` |
 
 How the baselines got here (n68equiv → exort, HITRAN-2016 → 2024, the H₂O
-temperature-index fix) is summarised in `CHANGES.md`.
+temperature-index fix, the MT_CKD continuum density fix) is summarised in
+`CHANGES.md`.
+
+**Known red: gates 6 and 7.** `94b5628` (orbit day from ExoCAM
+`get_curr_orbit_day`) edited `3dmodels/src.cam.exort/exo_radiation_cam_intr.F90`
+only, not `source/src.main/`. So `check --exort` reports that one file drifted,
+and `regenerate --exort` would silently revert `94b5628`: do not run it until
+the change is ported to `source/`. The CAM compile gate then fails on the
+bundle as committed, because its stub `time_manager` has no
+`get_curr_orbit_day`. Every other shared file, `calc_opd_mod.F90` included,
+is byte-identical to `source/`, and the bundle compiled in all five macro
+combinations with the pre-`94b5628` `exo_radiation_cam_intr.F90`.
 
 ---
 
@@ -29,23 +41,23 @@ cd tests/regression && python run_regression.py
 
 ```
 === regression results: exort.exe (h24) (rtol=0.001, atol=0.001) ===
-  case                                 LWUP_TOM [W/m2]                     SWDN_SFC [W/m2]
-  TS250K_G2V                 PASS        177.595 vs   177.595 (Δ  +0.000)    292.857 vs   292.857 (Δ  +0.000)
-  TS250K_BB3400              PASS        177.595 vs   177.595 (Δ  +0.000)    278.939 vs   278.939 (Δ  +0.000)
-  TS273K_G2V                 PASS        223.354 vs   223.354 (Δ  +0.000)    271.339 vs   271.339 (Δ  +0.000)
-  TS273K_BB3400              PASS        223.354 vs   223.354 (Δ  +0.000)    239.651 vs   239.651 (Δ  +0.000)
-  TS300K_G2V                 PASS        264.242 vs   264.242 (Δ  +0.000)    232.653 vs   232.653 (Δ  +0.000)
-  TS300K_BB3400              PASS        264.242 vs   264.242 (Δ  +0.000)    178.851 vs   178.851 (Δ  +0.000)
-  TS320K_G2V                 PASS        279.050 vs   279.050 (Δ  +0.000)    197.965 vs   197.965 (Δ  +0.000)
-  TS320K_BB3400              PASS        279.050 vs   279.050 (Δ  +0.000)    131.674 vs   131.674 (Δ  +0.000)
-  TS340K_G2V                 PASS        289.444 vs   289.444 (Δ  +0.000)    162.742 vs   162.742 (Δ  +0.000)
-  TS340K_BB3400              PASS        289.444 vs   289.444 (Δ  +0.000)     92.157 vs    92.157 (Δ  +0.000)
-  TS360K_G2V                 PASS        290.370 vs   290.370 (Δ  +0.000)    127.705 vs   127.705 (Δ  +0.000)
-  TS360K_BB3400              PASS        290.370 vs   290.370 (Δ  +0.000)     62.115 vs    62.115 (Δ  +0.000)
+  case                                 LWUP_TOM [W/m2]                     SWDN_SFC [W/m2]                   
+  TS250K_G2V                 PASS        177.508 vs   177.508 (Δ  +0.000)    292.828 vs   292.828 (Δ  +0.000)
+  TS250K_BB3400              PASS        177.508 vs   177.508 (Δ  +0.000)    278.875 vs   278.875 (Δ  +0.000)
+  TS273K_G2V                 PASS        223.126 vs   223.126 (Δ  +0.000)    271.280 vs   271.280 (Δ  +0.000)
+  TS273K_BB3400              PASS        223.126 vs   223.126 (Δ  +0.000)    239.519 vs   239.519 (Δ  +0.000)
+  TS300K_G2V                 PASS        263.159 vs   263.159 (Δ  +0.000)    232.487 vs   232.487 (Δ  +0.000)
+  TS300K_BB3400              PASS        263.159 vs   263.159 (Δ  +0.000)    178.468 vs   178.468 (Δ  +0.000)
+  TS320K_G2V                 PASS        277.624 vs   277.624 (Δ  +0.000)    197.633 vs   197.633 (Δ  +0.000)
+  TS320K_BB3400              PASS        277.624 vs   277.624 (Δ  +0.000)    130.941 vs   130.941 (Δ  +0.000)
+  TS340K_G2V                 PASS        287.705 vs   287.705 (Δ  +0.000)    162.426 vs   162.426 (Δ  +0.000)
+  TS340K_BB3400              PASS        287.705 vs   287.705 (Δ  +0.000)     91.678 vs    91.678 (Δ  +0.000)
+  TS360K_G2V                 PASS        288.379 vs   288.379 (Δ  +0.000)    127.303 vs   127.303 (Δ  +0.000)
+  TS360K_BB3400              PASS        288.379 vs   288.379 (Δ  +0.000)     61.569 vs    61.569 (Δ  +0.000)
   2barCO2_dry_Mars_G2V       PASS         92.937 vs    92.937 (Δ  +0.000)    138.011 vs   138.011 (Δ  +0.000)
   2barCO2_co2cloud_Mars_G2V  PASS         33.955 vs    33.955 (Δ  +0.000)     71.891 vs    71.891 (Δ  +0.000)
-  TS300K_haze_G2V            PASS        263.000 vs   263.000 (Δ  +0.000)    194.278 vs   194.278 (Δ  +0.000)
-  TS300K_hazethick_G2V       PASS        244.676 vs   244.676 (Δ  +0.000)     63.514 vs    63.514 (Δ  +0.000)
+  TS300K_haze_G2V            PASS        261.924 vs   261.924 (Δ  +0.000)    194.116 vs   194.116 (Δ  +0.000)
+  TS300K_hazethick_G2V       PASS        243.715 vs   243.715 (Δ  +0.000)     63.387 vs    63.387 (Δ  +0.000)
   CH4_realistic_G2V          PASS        308.390 vs   308.390 (Δ  +0.000)    313.875 vs   313.875 (Δ  +0.000)
   CH4_realistic_BB3400       PASS        308.390 vs   308.390 (Δ  +0.000)    328.411 vs   328.411 (Δ  +0.000)
   CH4_elevated_G2V           PASS        280.718 vs   280.718 (Δ  +0.000)    244.325 vs   244.325 (Δ  +0.000)
@@ -115,76 +127,25 @@ python tools/exort_pytools/verify_lib.py
 
 ```
 === TS300K_G2V: library vs baseline (rtol=1e-05, atol=0.0001) ===
-  LWUP            PASS  max|d|=1.522e-05  max rel=5.755e-08
-  LWDN            PASS  max|d|=1.347e-05  max rel=5.717e-08
-  SWUP            PASS  max|d|=3.795e-06  max rel=5.860e-08
-  SWDN            PASS  max|d|=1.526e-05  max rel=5.563e-08
-  LWHR            PASS  max|d|=1.049e-07  max rel=5.792e-08
-  SWHR            PASS  max|d|=5.337e-08  max rel=5.738e-08
+  LWUP            PASS  max|d|=1.523e-05  max rel=5.724e-08
+  LWDN            PASS  max|d|=1.484e-05  max rel=5.612e-08
+  SWUP            PASS  max|d|=3.752e-06  max rel=5.644e-08
+  SWDN            PASS  max|d|=1.523e-05  max rel=5.321e-08
+  LWHR            PASS  max|d|=1.188e-07  max rel=5.382e-08
+  SWHR            PASS  max|d|=5.747e-08  max rel=5.539e-08
   FSDTOA          PASS  max|d|=1.025e-05  max rel=3.015e-08
-  LWUP_SPECTRAL   PASS  max|d|=1.802e-06  max rel=5.880e-08
-  LWDN_SPECTRAL   PASS  max|d|=1.742e-06  max rel=5.901e-08
-  SWUP_SPECTRAL   PASS  max|d|=4.763e-07  max rel=5.935e-08
-  SWDN_SPECTRAL   PASS  max|d|=1.906e-06  max rel=5.950e-08
+  LWUP_SPECTRAL   PASS  max|d|=1.802e-06  max rel=5.915e-08
+  LWDN_SPECTRAL   PASS  max|d|=1.871e-06  max rel=5.876e-08
+  SWUP_SPECTRAL   PASS  max|d|=4.763e-07  max rel=5.852e-08
+  SWDN_SPECTRAL   PASS  max|d|=1.900e-06  max rel=5.950e-08
 
 === determinism (exact, max |delta| must be 0) ===
   repeat run_column    PASS  max|d|=0.000e+00
   run_columns[0]       PASS  max|d|=0.000e+00
   run_columns[1]       PASS  max|d|=0.000e+00
 
-LWUP_TOM=264.242 W/m2   SWDN_SFC=232.653 W/m2
+LWUP_TOM=263.159 W/m2   SWDN_SFC=232.487 W/m2
 PASS
-          46   18.769521675747711        18.788832606351178
-          47   17.656206095697179        17.674371597009614
-          48   10.835751511854070        10.846899821816184
-          49   27.255744879613989        27.283786819467796
-          50   29.660444200369945        29.690960203362255
-          51   23.176187468943358        23.200032176101985
-          52   33.266315393725478        33.300541279664351
-          53   18.328235589593447        18.347092505164820
-          54   41.043594278329799        41.085821779622485
-          55   18.311832391384041        18.330672430605141
-          56   33.064845972741374        33.098864577851543
-          57   16.964925732088403        16.982380012978719
-          58   34.927036215601994        34.962970726038442
-          59   15.814528433667148        15.830799133921790
-          60   8.9092321217831394        8.9183983416903967
-          61   88.320571722913712        88.411439911291879
-          62   47.584766292845771        47.633723646982865
-          63   25.686269708800243        25.712696901798427
-          64   5.7181658630539847        5.7240489700435058
-          65   8.9164743245274565        8.9256479955395971
-          66   5.6020569689378723        5.6078206178593906
-          67   1.1259871698765906        1.1271456362708610
-          68   2.2287270978257614        2.2310201128031113
-          69  0.62870240085846552       0.62934923824958022
-          70  0.13756915899441385        0.0000000000000000
-          71   0.0000000000000000        0.0000000000000000
-          72   0.0000000000000000        0.0000000000000000
-          73   0.0000000000000000        0.0000000000000000
-          74   0.0000000000000000        0.0000000000000000
-          75   0.0000000000000000        0.0000000000000000
-          76   0.0000000000000000        0.0000000000000000
-          77   0.0000000000000000        0.0000000000000000
-          78   0.0000000000000000        0.0000000000000000
-          79   0.0000000000000000        0.0000000000000000
-          80   0.0000000000000000        0.0000000000000000
-          81   0.0000000000000000        0.0000000000000000
-          82   0.0000000000000000        0.0000000000000000
-          83   0.0000000000000000        0.0000000000000000
-          84   0.0000000000000000        0.0000000000000000
- before/after scaling   680.00000000000011        680.00000000000000
- before/after scaling   679.99999999999932        679.99999999999932
- TOTAL SOLAR FLUX:   680.00000000000000        679.99999999999932
- optimizing longwave radiation bands
- optimized to   0.99900001287460327        400.00000000000000       K
- ---------------------------------------
- SW intervals           20          69
- SW gauss pts          153         552
- LW intervals            1          36
- LW gauss pts            1         288
- ---------------------------------------
- INIT_PLANCK: CREATING PLANCK FUNCTION TABLE
 ```
 
 Residuals vs the committed baselines are ~6e-8 relative — the float32 storage
@@ -197,24 +158,24 @@ cd tests/lib && make run
 ```
 
 ```
-=== library vs baseline RTprofile_out_TS300K_G2V.nc (rtol=1e-05, atol=0.0001) ===
-  LWDN                     PASS  max|d|=1.347e-05
-  LWUP                     PASS  max|d|=1.522e-05
-  SWDN                     PASS  max|d|=1.526e-05
-  SWUP                     PASS  max|d|=3.795e-06
-  LWHR                     PASS  max|d|=1.049e-07
-  SWHR                     PASS  max|d|=5.337e-08
+=== library vs baseline ../regression/baselines/RTprofile_out_TS300K_G2V.nc (rtol=1e-05, atol=0.0001) ===
+  LWDN                     PASS  max|d|=1.484e-05
+  LWUP                     PASS  max|d|=1.523e-05
+  SWDN                     PASS  max|d|=1.523e-05
+  SWUP                     PASS  max|d|=3.752e-06
+  LWHR                     PASS  max|d|=1.188e-07
+  SWHR                     PASS  max|d|=5.747e-08
   FSDTOA                   PASS  max|d|=1.025e-05
-  LWDN_SPECTRAL            PASS  max|d|=1.742e-06
+  LWDN_SPECTRAL            PASS  max|d|=1.871e-06
   LWUP_SPECTRAL            PASS  max|d|=1.802e-06
-  SWDN_SPECTRAL            PASS  max|d|=1.906e-06
+  SWDN_SPECTRAL            PASS  max|d|=1.900e-06
   SWUP_SPECTRAL            PASS  max|d|=4.763e-07
 
 === batch determinism (exact) ===
   run_columns[0]           PASS  max|d|=0.000e+00
   run_columns[1]           PASS  max|d|=0.000e+00
 
-LWUP_TOM=264.242 W/m2  SWDN_SFC=232.653 W/m2
+LWUP_TOM=263.159 W/m2  SWDN_SFC=232.487 W/m2
 PASS
 ```
 
@@ -225,11 +186,16 @@ python tools/populate3Dmodels.py check --exort
 ```
 
 ```
-PASS: all selected bundles match source.
+<<< exort  (3dmodels/src.cam.exort) >>>
+  DRIFT           exo_radiation_cam_intr.F90
+============================================================
+FAIL: 1 file(s) drifted or missing. Run 'regenerate' to resync (after confirming the source side is the intended truth).
 ```
 
-`3dmodels/src.cam.exort` is byte-identical to `source/` for all shared files.
-The pre-v2 bundles intentionally diverge and are not checked.
+**FAIL, pre-existing** (see "Known red" above): the bundle copy carries
+`94b5628`, `source/` does not. Do not `regenerate` until it is ported. Every
+other shared file is byte-identical to `source/`. The pre-v2 bundles
+intentionally diverge and are not checked.
 
 ## 7. CAM compile gate
 
@@ -238,13 +204,15 @@ bash tests/cam_compile_check/run_all.sh
 ```
 
 ```
-OK: src.cam.exort compiled with flags: 
-OK: src.cam.exort compiled with flags: -DEXORT_CO2CLD
-OK: src.cam.exort compiled with flags: -DEXORT_CARMA
-OK: src.cam.exort compiled with flags: -DEXORT_SRF_EMISS
-OK: src.cam.exort compiled with flags: -DEXORT_CO2CLD -DEXORT_CARMA -DEXORT_SRF_EMISS
-ALL OK
+Error: Symbol 'get_curr_orbit_day' referenced at (1) not found in module 'time_manager'
+Error: Function 'get_curr_orbit_day' at (1) has no IMPLICIT type
 ```
+
+**FAIL, pre-existing**: the stub `time_manager` has no `get_curr_orbit_day`
+(`94b5628`, which needs ExoCAM co2-condense). With the pre-`94b5628`
+`exo_radiation_cam_intr.F90` the bundle, including the MT_CKD continuum fix,
+compiles in all five combinations (no flags; `-DEXORT_CO2CLD`;
+`-DEXORT_CARMA`; `-DEXORT_SRF_EMISS`; all three): ALL OK, 2026-12-18.
 
 Compiles the bundle against stubbed CESM modules in all macro combinations.
 **This is a compile gate only** — `src.cam.exort` has never had a real ExoCAM

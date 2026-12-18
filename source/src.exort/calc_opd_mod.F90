@@ -143,7 +143,9 @@ contains
     real(r8) :: ppN2, ppH2, ppCO2, ppCH4, ppH2O, ppO2, ppCO, ppNH3
 
     ! amagats
-    real(r8) :: amaN2, amaH2, amaCO2, amaCH4, amaH2O, amaFRGN, amaO2
+    real(r8) :: amaN2, amaH2, amaCO2, amaCH4, amaO2
+    ! MT_CKD H2O continuum density factors, rho/rho0 with rho0 at 1013 mb, 296 K (not amagats)
+    real(r8) :: rhoH2O_mtckd, rhoFRGN_mtckd
 
     ! CIA optical depths
     real(r8), dimension(:,:), allocatable :: tau_cia  ! total
@@ -250,9 +252,13 @@ contains
       amaH2   = (273.15/tmid(ik)) * (ppH2/1013.25)
       amaCO2  = (273.15/tmid(ik)) * (ppCO2/1013.25)
       amaCH4  = (273.15/tmid(ik)) * (ppCH4/1013.25)
-      amaH2O  = (273.15/tmid(ik)) * (ppH2O/1013.25)
-      amaFRGN = (273.15/tmid(ik)) * ((pmid(ik)-ppH2O)/1013.25)
       amaO2   = (273.15/tmid(ik)) * (ppO2/1013.25)
+
+      ! MT_CKD continuum coefficients are per unit rho/rho0, with rho0 at P0 = 1013 mb
+      ! and T0 = 296 K (contnm.f90: RHOAVE = (PAVE/P0)*(T0/TAVE)), not per amagat.
+      ! Self scales with the H2O partial density, foreign with the rest of the gas.
+      rhoH2O_mtckd  = (296./tmid(ik)) * (ppH2O/1013.)
+      rhoFRGN_mtckd = (296./tmid(ik)) * ((pmid(ik)-ppH2O)/1013.)
 
       ! create array of major gases
       ugas = (/u_h2o, u_co2, u_ch4, u_c2h6, u_o3, u_o2, u_nh3, u_co/)
@@ -364,7 +370,7 @@ contains
       do iw = iwbeg,iwend     ! loop over bands
         do ig=1, ngauss_pts(iw)
           itc=itc+1
-          tau_gas(itc,ik) = tau_gas(itc,ik) + (ans_h2os(ig,iw)*amaH2O + ans_h2of(ig,iw)*amaFRGN) * u_h2o
+          tau_gas(itc,ik) = tau_gas(itc,ik) + (ans_h2os(ig,iw)*rhoH2O_mtckd + ans_h2of(ig,iw)*rhoFRGN_mtckd) * u_h2o
          enddo
       enddo    ! close band loop
 
