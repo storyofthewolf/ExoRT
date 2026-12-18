@@ -211,8 +211,11 @@ contains
       amaH2   = (273.15/tmid(ik)) * (ppH2/1013.25)
       amaCO2  = (273.15/tmid(ik)) * (ppCO2/1013.25)
       amaCH4  = (273.15/tmid(ik)) * (ppCH4/1013.25)
-      amaH2O  = (273.15/tmid(ik)) * (ppH2O/1013.25)
-      amaFRGN = (273.15/tmid(ik)) * ((pmid(ik)-ppH2O)/1013.25)
+      ! amaH2O/amaFRGN scale the MT_CKD continuum, so they are MT_CKD's rho/rho0
+      ! (P0 = 1013 mb, T0 = 296 K), not amagats; names kept for downstream
+      ! patches (ExoColumn).
+      amaH2O  = (296./tmid(ik)) * (ppH2O/1013.)
+      amaFRGN = (296./tmid(ik)) * ((pmid(ik)-ppH2O)/1013.)
 
       ! create array of major gases
       ugas = (/u_h2o, u_co2, u_ch4, u_c2h6/)
