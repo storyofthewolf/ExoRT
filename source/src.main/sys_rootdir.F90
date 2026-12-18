@@ -22,7 +22,7 @@ public
   !character(len=256) :: exort_rootdir = '/discover/nobackup/etwolf/models/ExoRT/'
 
   ! Machine: local Mac — the refactor branch lives in the ExoRT-refactor
-  ! worktree (main occupies /Users/wolfe/models/ExoRT since 2026-07-06)
-  character(len=256) :: exort_rootdir = '/Users/wolfe/models/ExoRT-refactor/'
+  ! checkout beside ExoRT (main), under ~/Research/models since 2026-12
+  character(len=256) :: exort_rootdir = '/Users/wolf/Research/models/ExoRT-refactor/'
 
 end module sys_rootdir
